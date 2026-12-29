@@ -124,10 +124,11 @@ document.oninput = e => { if (e.target.id==='q') { query=e.target.value; search(
 document.onchange = async e => { if (e.target.id==='avail') { await run(db.rpc('set_availability',{state:e.target.value})); load(); } };
 const OWNER = 'varshajhaa11@gmail.com';
 $('#login').onsubmit = async e => {
-  e.preventDefault(); const button = $('#login button'); button.disabled = true;
-  const {error} = await db.auth.signInWithOtp({email: OWNER, options: {shouldCreateUser: false, emailRedirectTo: location.origin + location.pathname}});
-  button.disabled = false;
-  alert(error ? error.message : 'Sign-in link sent. Check your email.');
+  e.preventDefault(); const {username, password} = e.target.elements;
+  if (username.value.trim().toLowerCase() !== 'scholar') return alert('Wrong username or password.');
+  const {error} = await db.auth.signInWithPassword({email: OWNER, password: password.value});
+  if (error) return alert(error.message);
+  e.target.reset();
 };
 $('#out').onclick = () => db.auth.signOut();
 db.auth.onAuthStateChange((ev, s) => { if (ev!=='TOKEN_REFRESHED') setTimeout(()=>{ if (ev!=='SIGNED_IN' || $('#app').hidden) start(s); }); });
