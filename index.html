@@ -1,36 +1,132 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>DeskFlow: Today's tasks</title>
+<title>DeskFlow Dashboard</title>
 <style>
-body{font-family:system-ui,sans-serif;background:#f3f8f5;color:#17251c;max-width:600px;margin:auto;padding:16px}
-h1{color:#14532d}details{background:#fff;border:1px solid #d5e5db;border-radius:10px;padding:14px;margin:10px 0}
-input{width:20px;height:20px;accent-color:#15803d;vertical-align:middle;margin-right:8px}
-.done{opacity:.5}
+*{box-sizing:border-box}body{margin:0;padding:20px;font-family:system-ui,sans-serif;background:#f4f9f6;color:#18271f}
+header,.row,.head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.stats{display:flex;gap:28px;align-items:center}.stats b{display:block;font-size:30px}
+main{display:grid;grid-template-columns:1fr 1.7fr;gap:20px;margin-top:20px}
+section{background:#e9f3ed;border-radius:16px;padding:16px;min-width:0}h2{font-size:18px;margin:0}
+.card{background:#fff;border-radius:12px;padding:12px;margin-top:10px}
+button{border:0;border-radius:8px;padding:8px 12px;background:#fff;cursor:pointer}.main,.on{background:#15803d;color:#fff}
+.tag{font-size:12px;border:1px solid #15803d;border-radius:20px;padding:1px 9px}
+.High{color:#c62828}.Medium{color:#c66a00}.Low{color:#1565c0}
+.scroll{overflow-x:auto}.line{min-width:520px}.bar{position:relative;margin-top:8px;background:#e3f4e9;border:1px solid #15803d;border-radius:8px;padding:8px;white-space:nowrap;overflow:hidden}
+dialog{border:0;border-radius:14px;width:min(400px,92vw)}dialog input,dialog select{width:100%;padding:8px;margin:4px 0 10px}
+svg{width:100%}.pre{white-space:pre-wrap}@media(max-width:800px){main{grid-template-columns:1fr}}
+body{min-height:100vh;background:linear-gradient(135deg,#a7f3d0,#e0f2fe 45%,#ddd6fe) fixed}
+section,.card,dialog,header,.stats>div{background:rgba(255,255,255,.38);border:1px solid rgba(255,255,255,.75);box-shadow:0 8px 28px rgba(20,83,45,.12),inset 0 1px 1px #fff;-webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%)}
+section{border-radius:24px}.card{border-radius:18px}header{border-radius:40px;padding:8px 18px}.stats{gap:10px;flex-wrap:wrap}.stats>div{border-radius:18px;padding:8px 16px}
+dialog{background:rgba(255,255,255,.8)}button,nav a{border-radius:30px}button:not(.main):not(.on){background:rgba(255,255,255,.65)}
+nav a{display:inline-block;padding:7px 16px;color:#14532d;text-decoration:none}nav a.on{background:#15803d;color:#fff}
+#sopview{margin-top:20px}#q{border:1px solid #fff;border-radius:30px;background:rgba(255,255,255,.65);margin-top:6px}[hidden]{display:none!important}
+.flow{margin-top:12px}.flow>div{display:flex;gap:12px;align-items:center;margin:8px 0;opacity:0;animation:in .5s cubic-bezier(.2,.9,.3,1.3) forwards}
+.step{position:relative;background:rgba(255,255,255,.7);border-radius:16px;padding:10px 12px}
+.step:not(:last-child)::after{content:"";position:absolute;left:27px;top:100%;height:8px;border-left:3px solid #15803d}
+.step i{flex:none;width:32px;height:32px;border-radius:50%;background:#15803d;color:#fff;display:grid;place-items:center;font-style:normal;font-weight:700;animation:pulse .8s ease-out 2;animation-delay:inherit}
+.sub{padding:0 12px 0 56px}.note{background:#fff4d6;border-left:5px solid #d99a00;border-radius:12px;padding:10px 12px}
+.step:hover{transform:translateX(6px);transition:.2s}
+@keyframes in{from{opacity:0;translate:-30px 8px;scale:.96}to{opacity:1;translate:0 0;scale:1}}
+@keyframes pulse{0%{box-shadow:0 0 0 0 #15803d99}100%{box-shadow:0 0 0 12px #15803d00}}
+@media(prefers-reduced-motion:reduce){.flow>div,.step i{animation:none;opacity:1}}
+main{align-items:start}.line{min-width:0}.scroll{overflow:visible}
+.axis{position:relative;height:18px;margin:0 14px;color:#64756b}.axis small{position:absolute}
+.slot{--c:#15803d;--d:#4ade80;margin-top:10px;padding:12px 14px;border-radius:16px;background:linear-gradient(135deg,rgba(255,255,255,.9),rgba(255,255,255,.55));border:1px solid #fff;box-shadow:0 6px 18px rgba(30,60,90,.09);animation:rise .5s both}
+.pHigh{--c:#e11d48;--d:#fb923c}.pLow{--c:#4f46e5;--d:#38bdf8}
+.slot .head{flex-wrap:nowrap;align-items:flex-start;font-size:14px}.slot span{white-space:nowrap;color:var(--c);font-weight:600;font-size:12px}
+.track{position:relative;height:10px;margin-top:10px;border-radius:10px;background:repeating-linear-gradient(90deg,#cbd8d3 0 1px,#e9efed 1px 22.222%)}
+.track i{position:absolute;top:0;bottom:0;border-radius:10px;background:linear-gradient(90deg,var(--c),var(--d));box-shadow:0 2px 10px var(--d)}
+.track u{position:absolute;top:-4px;bottom:-4px;width:2px;background:#18271f}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
 </style></head><body>
-<h1>Today's tasks</h1><p id="info"></p><div id="list"></div>
+<header><strong>DeskFlow</strong><nav><a href="#dashboard" id="n1">Dashboard</a> <a href="#sop" id="n2">SOP</a></nav></header>
+<div class="row" id="top"><div><h1 id="hello"></h1><span>Start with your most important task.</span></div>
+<div class="stats" id="stats"></div></div>
+<main>
+<section><div class="head"><h2>Today’s tasks</h2><button id="sort"></button></div><div id="today"></div></section>
+<section><h2>Timeline</h2><div class="card scroll"><div class="line" id="time"></div></div></section>
+<section><div id="tabs"></div><div id="list"></div></section>
+<section><h2>Completed in the last 7 days</h2><div class="card" id="chart"></div></section>
+
+</main>
+<section id="sopview" hidden><h2>SOP: how to do the work</h2><p>If I am away: finish today’s tasks from top to bottom and use these steps.</p><input id="q" placeholder="Search SOP" oninput="showSops()" style="width:100%;padding:10px"><div id="soplist"></div></section>
+<dialog id="dlg"><form method="dialog" id="form">
+<label>Task<input name="title" required></label><label>Category<input name="tag" value="General"></label>
+<label>Priority<select name="pri"><option>High</option><option selected>Medium</option><option>Low</option></select></label>
+<label>Due date<input type="date" name="due" required></label>
+<label>Start<input type="time" name="from" value="10:00" required></label><label>End<input type="time" name="to" value="11:00" required></label>
+<button class="main">Save task</button> <button type="button" onclick="dlg.close()">Cancel</button></form></dialog>
 <script>
-// Edit your tasks here: [title, priority, steps]. Keep the most important one first.
-const TASKS = [
-  ['Check emails', 'High', ['Open the inbox', 'Reply to urgent mails first', 'Note new requests']],
-  ['SAP requests', 'High', ['Check pending requests', 'Complete them in SAP B1', 'Inform the requester']],
-  ['Pending tickets', 'Medium', ['Check open tickets', 'Resolve or follow up', 'Update status']],
-  ['MIS report', 'Medium', ['Collect data', 'Check totals', 'Send the report']],
-  ['Follow-ups', 'Low', ['Check yesterday’s pending items', 'Call or mail the people concerned']]
-];
-const key = 'done-' + new Date().toDateString();
-let done = [];
-try { done = JSON.parse(localStorage.getItem(key)) || []; } catch {}
-function count() { info.textContent = new Date().toDateString() + '. ' + done.length + ' of ' + TASKS.length + ' completed.'; }
-TASKS.forEach(([title, priority, steps]) => {
-  const d = document.createElement('details'), s = document.createElement('summary'), box = document.createElement('input'), ol = document.createElement('ol');
-  box.type = 'checkbox'; box.checked = done.includes(title); d.className = box.checked ? 'done' : '';
-  box.onchange = () => {
-    done = box.checked ? [...done, title] : done.filter(x => x !== title);
-    d.className = box.checked ? 'done' : ''; count();
-    try { localStorage.setItem(key, JSON.stringify(done)); } catch {}
-  };
-  s.append(box, title + ' (' + priority + ')');
-  steps.forEach(x => ol.appendChild(document.createElement('li')).textContent = x);
-  d.append(s, ol); list.append(d);
+const iso = d => d.toLocaleDateString('en-CA'), today = iso(new Date());
+const esc = v => String(v).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const RANK = {High:0, Medium:1, Low:2};
+let tasks, tab = 'Overdue', byDate = false;
+try { tasks = JSON.parse(localStorage.getItem('deskflow')); } catch {}
+if (!Array.isArray(tasks)) tasks = [];
+tasks = tasks.filter(t => t.id > 4);
+const save = () => { try { localStorage.setItem('deskflow', JSON.stringify(tasks)); } catch {} };
+const SOPS = [["GOODS RECEIPT PO", "• Step 1 :- Purchase order\n• Step 2 :- ctrl + F -> search vendor name\n• Step 3 :- Status -> Open -> Enter\n• Step 4 :- check vendor name & inv. Date\n• Step 5 :- Select vendor name\n• Step 6 :- copy to -> goods receipt PO\n• Step 7 :- Vendor Reference (Invoice no) + invoice date + Gate pass no.+ check total amount and quantity & \n                  rate as per match invoice\nNote : Quantity & rate will be match then pass the entry …no any changes in goods receipt PO. \n                 Any miss match first only change in PO\n• Step 8 :- Add new\n• Step 9 :- fill the products batch details &  Bin location\n• Step 10 :- add & update\n• Step 11 :- add new\n• Noted invoice no in given invoice paper"], ["A/P INVOICE", "Step 1 :- Goods receipt PO \nStep 2 :- Ctrl + F\nStep 3 :-  Type Invoice No.\nStep 4 :- Copy to A/P Invoice\nStep 5 :- Name Copied\nStep 6 :- Accounting -> journal remark -> paste copied name\nStep 7 :- Document Date Updated\nStep 8 :- Due Balance and invoice value match if any cost (Round fig) \nStep 9 :- Ap Invoice no. noted \nInward entry in excel….."], ["SALES ORDER", "• Step 1 :- Sales A/R -> Sales Order\n• Step 2 :- Party Name\n• Step 2 :- Delivery Date Mention (Current)\n• Step 3 :- Item Description -> Name\n• Step 4 :- Logistics -> Ship to Address select only No Modify\n• Step 5 :- Freight Charge if Required\n• Step 6 :-Packaging charges in item description as per requirement.\n• Step 7 :- Quantity -> Find in excel sheet\n• Ctrl+ c -> ctrl+ F -> ctrl+ v Then calculate Quantity\n• Step 8 :- Last price ,Quantity, Brand & item check… check rate also\n• Note :-  Sales order noted in your book."], ["DELIVERY CHALLAN", "• Step 1 :- Sales Order -> ctrl+ F ->S/O no. find\n• Step 2 :- Update Without Any changes -> copy to\n• -> Delivery Challan.\n• Step 3 :- Add to new -> Yes.\n• Step 4 :- Rooms From Documents -> selected available quantity.\n• Note : Must remember FIFO select.\n• Remember :\n• Delivery Challan?\n• Quantity out from our warehouse through Batch number. Check Expiry date and out those products which will be expire soon."], ["CREDIT/DEBIT NOTE", "• If any product is returned in our warehouse then we make a credit Note.\n• Step 1 :- Go to A/R invoice\n• Step 2 :- Ctrl + f\n• Step 3 :- Find Invoice number\n• Step 4 :- Select Product Name\n• Step 5 :- Copy to A/R credit note Memo\n• Step 6 :- Customer ref. no. -> Invoice no\n• Step 7 :- Delete rest products those pickup and take only returned product.\n• Step 8 :- check quantity how much returned\n• Step 9 :- Delete previous IRN\n• Step 10 :- Remarks (Reason of returning)\n• Step 11 :- Add & view ->yes->yes\n• Step 12 :- Auto select -> Allocation ->last Bin allocation -> update ->ok\n• Step 13 :- Add & view ->yes->yes\n• Step 14 :- Create e-invoice\n• Step 15 :- Note Cr no (scn25/….)."], ["A/R INVOICE/BILLING", "• Step 1 :- Sales Order -> ctrl+ F ->S/O no. find\n• Step 2 :- Create E-Invoice -> Automatic Generate IRN\n• Note : if amount up to 1 lacs in home state and 50 thousand out of state then generate E-way Bill only.\n• Step 3 : E-way Bill Required -> click Yes\n• Step 4 : Transport Date\n• Step 5 : Vehicle number\n• Step 6 : Create E-way Bill"], ["ITEM MASTER", "• Step 1 :- Module -> Inventory -> Item Master\n• Step 2 :- ctrl + F\n• Step 3 :- Item Description\n• Step 4 :- Item Group\n• Step 5 :- General  Tab \n               Step a :- Manage Item by -> Batches\n               Step b :- Issue Primarily By-> Bin Locations\n               Step c :- checkbox click by GST -> Material type & HSN\n• Step 6 :- Purchasing Data Tab -> Purchasing UoM Name -> PCS\n   Step 7 :- Sales Data Tab -> Sales UoM Name -> PCS\n   Step 8 :- Inventory Data Tab -> Set G/L Accounts By -> Item Group \n                 & UoM Name -> PCS\nStep 9 : UDF Tab \n            All details are compulsory, But “IGST” & “CSGST” is most important"], ["BUSINESS PARTNER MASTER", "Customer details, vendor information, contact person details and logistical information related to this Field.\n Check Name in GST Form and GST Portal\n Also Check Name & GSTIN in Our BP Master Report\n GST Certificate and FASSAI are Compulsory\n• Step 1 : Module -> Business Partners -> Business Partner Master Data\n• Step 2 : Ctrl + F\n• Step 3 : Ctrl + A\n• Step 4 : Name ( as per GST Certificate Trade name)\n• Step 5 : Group ( Distributor, Sub Dis, Rest…Etc)\n• Step 6 : In General Tab\n               Step a : SO Member & Marketing Head Name\n• Step 7 : In Contact Persons tab\n               Step a : Contact ID ( Name Or Number) \n               Step b : Mobile Phone & Email\n• Step 8 : In address Tab\n• Step a : Bill to -> Address ID -> Billing Name\n               Step b : Street / PO Box, Block, City, Zip Code, State, GST Type, GSTIN ( It’s Compulsory )\n               Step c : If Delivery address is same then click on Bill to and click the arrow button \n                which is shown below otherwise create a new ship to\n• Step 9 : Payment Terms Tab\n               Step a : Payment Terms (Credit Limit)\n• Step 10 : Accounting Tab\n                 Step a : General -> Accounts Receivable (Dis, Sub Dis, Res, ETC)\n                 Step b : Tax -> Tax Information ->Click on 3 dot -> P.A.N. No. -> ITR Filing (PAN No)\n• Step 11 : Attachments Tab -> Upload Every Attachments\n• Step 12 : UDF Tab\n                 Step a : FSSAI Number\n                 Step b : MSME Register (If applicable)\n                 Step c : HOD (Compulsory)"], ["Ledger Creation", "Step 1 : Ctrl + F\nStep 2 : Ctrl + A\nStep 3 : Name as per GST if GST is given\nStep 4 : Group (Service or Expense)\nStep 5 : Contact Details If mentioned\nStep 6 : Address \nStep 7 : Payment terms -> Advance\nStep 8 : Accounting -> General ->Accounts Payable -> SUNDRY CREDITORS FOR EXPENSES\n          Accounting -> Tax -> Tax Information ->PAN No.\nStep 9 : Add"], ["Vendor Creation", "Step 1 : Ctrl + F\nStep 2 : Ctrl + A\nStep 3 : Name as per GST if GST is given\nStep 4 : Group (Vendor, Wholesaler ..ETC)\nStep 5 : Contact Details If mentioned\nStep 6 : Address (As Per GST ) \nStep 7 : Payment terms ->\nStep 8 : Accounting -> Tax -> Tax Information PAN No.\nStep 9 : FSSAI (Compulsory)\nStep 10 : MSME (If applicable)\n     Step 11 : Add"]];
+const ROUTINE = [["Mail: GSTR1 Invoice, Stock report, Sales Order register", "High", "09:30", "10:00", "To: Nilesh Shingade. CC: Manish, Sudhir, Nilesh sir, Khushi madam", []], ["Mail daily report to Manish Gupta", "High", "10:00", "10:30", "CC: Sudhir Nayak, Nilesh Dama. Attach: GSTR1 Invoice, GSTR1 Cr & Dr, Batchwise transaction report (with bin and without bin), Purchase Register, Item Master Data, BP Master, Relationship Mapping Report", []], ["Mail: Closing Stock Report Bhumi", "High", "10:30", "11:00", "To: Gaurav Pagare, Unnati Padhi. CC: Nilesh sir, Manish sir, Sudhir sir", []], ["Invoice cancellation, Item code, BP code creation and updation", "Medium", "11:00", "12:50", "As requests come", [4, 6, 7]], ["Sales Loss mail to all branches", "High", "12:50", "13:30", "Send branch wise", []], ["Coordinate with UG Team for pending tasks", "Medium", "14:00", "16:00", "", []], ["Coding: BOSS, SEP, QR and new projects", "Low", "16:00", "18:00", "When there are no mails", []]];
+ROUTINE.forEach(([title,pri,from,to,note,sop], i) => {
+  const id = Number(today.replace(/-/g,'')) * 100 + i;
+  let made; try { made = localStorage.getItem('deskflow-day'); } catch {}
+  if (made !== today && !tasks.some(t => t.id === id)) tasks.push({id, title, tag:'Daily', pri, from, to, note, sop, due:today, done:''});
 });
-count();
+save();
+try { localStorage.setItem('deskflow-day', today); } catch {}
+function view() {
+  const s = location.hash === '#sop';
+  sopview.hidden = !s; document.querySelector('main').hidden = s; document.getElementById('top').hidden = s;
+  n1.className = s ? '' : 'on'; n2.className = s ? 'on' : '';
+}
+onhashchange = view;
+function openSop(i) { location.hash = 'sop'; view(); q.value = ''; showSops(); const d = document.getElementById('sop' + i); d.open = true; d.scrollIntoView(); }
+function steps(text) {
+  let n = 0;
+  return '<div class="flow">' + text.split('\n').map(l => l.replace(/^[\s•]+/, '').trim()).filter(Boolean).map((l, i) => {
+    const step = l.match(/^Step\s*\d+\s*[:\-]*\s*(.*)/i);
+    const kind = step ? 'step' : /^(note|remember)/i.test(l) ? 'note' : 'sub';
+    return `<div class="${kind}" style="animation-delay:${i * .18}s">${step ? `<i>${++n}</i>` : ''}<span>${esc(step ? step[1] : l)}</span></div>`;
+  }).join('') + '</div>';
+}
+function showSops() {
+  soplist.innerHTML = SOPS.map(([n,s], i) => (n+s).toLowerCase().includes(q.value.toLowerCase()) ?
+    `<details class="card" id="sop${i}"><summary>${esc(n)}</summary>${steps(s)}</details>` : '').join('') || '<p>No SOP found.</p>';
+}
+const sorted = list => [...list].sort((a,b) => byDate ? a.due.localeCompare(b.due) : RANK[a.pri]-RANK[b.pri] || a.from.localeCompare(b.from));
+const card = t => `<div class="card"><div class="head"><b>${esc(t.title)}</b><small>Due ${t.due.split('-').reverse().join('/')}</small></div>
+<p>${t.from} to ${t.to}<br>${esc(t.note||'')}</p>
+<div class="head"><span class="tag">${esc(t.tag)}</span><span class="${t.pri}">Priority: ${t.pri}</span></div>
+<button onclick="toggle(${t.id})">${t.done?'Undo':'Mark completed'}</button> <button onclick="remove(${t.id})">Delete</button></div>`;
+const show = list => sorted(list).map(card).join('') || '<p>No tasks here.</p>';
+function render() {
+  const h = new Date().getHours(), open = tasks.filter(t => !t.done);
+  const groups = {Overdue: open.filter(t => t.due < today), Upcoming: open.filter(t => t.due > today), Completed: tasks.filter(t => t.done)};
+  const now = open.filter(t => t.due <= today);
+  hello.textContent = `Good ${h<12?'morning':h<17?'afternoon':'evening'}, Varsha`;
+  stats.innerHTML = Object.entries(groups).map(([k,v]) => `<div>${k}<b>${v.length}</b></div>`).join('') + '<button class="main" onclick="add()">+ Add task</button>';
+  sort.textContent = byDate ? 'Sorted by date' : 'Sorted by priority';
+  today_.innerHTML = show(now);
+  const pos = v => { const [a,b] = v.split(':').map(Number); return Math.max(0, Math.min(100, (a + b/60 - 9) / 9 * 100)); };
+  const hr = new Date().getHours() + new Date().getMinutes()/60, nowAt = (hr-9)/9*100;
+  time.innerHTML = '<div class="axis">' + [9,11,13,15,17].map(x => `<small style="left:${(x-9)/9*100}%">${x}:00</small>`).join('') + '</div>' +
+    [...now].sort((a,b) => a.from.localeCompare(b.from)).map((t,i) => `<div class="slot p${t.pri}" style="animation-delay:${i*.08}s">
+    <div class="head"><b>${esc(t.title)}</b><span>${t.from} – ${t.to}</span></div>
+    <div class="track"><i style="left:${pos(t.from)}%;width:${Math.max(3, pos(t.to)-pos(t.from))}%"></i>${hr>=9&&hr<=18?`<u style="left:${nowAt}%"></u>`:''}</div></div>`).join('');
+  tabs.innerHTML = Object.keys(groups).map(k => `<button class="${k===tab?'on':''}" onclick="tab='${k}';render()">${k}</button> `).join('');
+  list.innerHTML = show(groups[tab]);
+  const days = [...Array(7)].map((_,i) => { const d = new Date(); d.setDate(d.getDate()-6+i); return d; });
+  const n = days.map(d => tasks.filter(t => t.done === iso(d)).length), max = Math.max(4, ...n);
+  const pts = n.map((v,i) => `${20+i*60},${150-v/max*130}`).join(' ');
+  chart.innerHTML = `<svg viewBox="0 0 400 180"><polygon points="20,150 ${pts} 380,150" fill="#15803d33"/><polyline points="${pts}" fill="none" stroke="#15803d" stroke-width="3"/>` +
+    days.map((d,i) => `<text x="${20+i*60}" y="170" font-size="11" text-anchor="middle">${d.getDate()}/${d.getMonth()+1}</text><text x="${20+i*60}" y="${142-n[i]/max*130}" font-size="11" text-anchor="middle">${n[i]}</text>`).join('') + '</svg>';
+}
+const today_ = document.getElementById('today');
+function toggle(id) { const t = tasks.find(x => x.id === id); t.done = t.done ? '' : today; save(); render(); }
+function remove(id) { if (confirm('Delete this task?')) { tasks = tasks.filter(x => x.id !== id); save(); render(); } }
+function add() { form.reset(); form.elements.due.value = today; dlg.showModal(); }
+form.onsubmit = () => { tasks.push({id:Date.now(), ...Object.fromEntries(new FormData(form)), done:''}); save(); render(); };
+document.getElementById('sort').onclick = () => { byDate = !byDate; render(); };
+render();
+showSops();
+view();
 </script></body></html>
