@@ -1,4 +1,4 @@
-const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const db = supabase.createClient(https://qzsayawzofnvttunmibg.supabase.co, sb_publishable_faYR9Q7O546UVsksQJB5LQ_YxoDEew6);
 const $ = s => document.querySelector(s), main = $('main');
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const RANK = {Critical:0, High:1, Medium:2, Low:3};
