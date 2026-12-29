@@ -1,0 +1,9 @@
+body{background:#f3f8f5}header{background:#14532d;color:#fff}
+nav{display:flex;gap:4px;overflow-x:auto}nav button{border:0;background:none;color:#fff;padding:8px 12px;white-space:nowrap}
+nav .on{background:#f3f8f5;color:#14532d;border-radius:8px 8px 0 0}
+.btn-success{background:#15803d}#login{max-width:360px}
+.item{background:#fff;border:1px solid #d5e5db;border-radius:10px;padding:14px;margin-bottom:10px}
+.now{border:3px solid #15803d;padding:22px}.urgent{border-left:6px solid #dc2626}
+.pre{white-space:pre-wrap}img.shot{max-width:100%}
+dialog{width:min(520px,94vw);border:0;border-radius:12px}
+@media print{header,.noprint{display:none!important}}
