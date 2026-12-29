@@ -122,6 +122,12 @@ document.onclick = async e => {
 };
 document.oninput = e => { if (e.target.id==='q') { query=e.target.value; search(); } };
 document.onchange = async e => { if (e.target.id==='avail') { await run(db.rpc('set_availability',{state:e.target.value})); load(); } };
-$('#login').onsubmit = async e => { e.preventDefault(); const {error} = await db.auth.signInWithPassword(Object.fromEntries(new FormData(e.target))); if (error) alert(error.message); };
+const OWNER = 'varshajhaa11@gmail.com';
+$('#login').onsubmit = async e => {
+  e.preventDefault(); const button = $('#login button'); button.disabled = true;
+  const {error} = await db.auth.signInWithOtp({email: OWNER, options: {shouldCreateUser: false, emailRedirectTo: location.origin + location.pathname}});
+  button.disabled = false;
+  alert(error ? error.message : 'Sign-in link sent. Check your email.');
+};
 $('#out').onclick = () => db.auth.signOut();
 db.auth.onAuthStateChange((ev, s) => { if (ev!=='TOKEN_REFRESHED') setTimeout(()=>{ if (ev!=='SIGNED_IN' || $('#app').hidden) start(s); }); });
